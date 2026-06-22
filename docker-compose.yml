@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16
+
+    container_name: project_board_db
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: project_board_development
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+
+    environment:
+      - SENTRY_DSN=${SENTRY_DSN}
+
+    container_name: project_board_api
+
+    command: bash -c "bundle install && rails db:prepare && rails s -b 0.0.0.0"
+
+    volumes:
+      - .:/rails
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:

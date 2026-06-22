@@ -1,0 +1,479 @@
+---
+openapi: 3.0.1
+info:
+  title: Project Board API
+  version: v1
+paths:
+  "/api/v1/signup":
+    post:
+      summary: Create user account
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+      responses:
+        '201':
+          description: User created
+  "/api/v1/login":
+    post:
+      summary: Login with email and password
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+        '401':
+          description: Invalid credentials
+  "/api/v1/refresh":
+    post:
+      summary: Refresh access token
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: New tokens returned
+        '400':
+          description: Missing refresh token
+        '401':
+          description: Invalid or expired refresh token
+  "/api/v1/logout":
+    delete:
+      summary: Logout and revoke refresh token
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: Logged out successfully
+        '400':
+          description: Missing refresh token
+        '401':
+          description: Invalid or expired refresh token
+  "/api/v1/projects":
+    get:
+      summary: List projects
+      tags:
+        - Projects
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Project list
+    post:
+      summary: Create project
+      tags:
+        - Projects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+      responses:
+        '201':
+          description: Project created
+  "/api/v1/projects/{project_id}/boards":
+    get:
+      summary: List boards for a project
+      tags:
+        - Boards
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Board list
+    post:
+      summary: Create a board
+      tags:
+        - Boards
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoardRequest'
+      responses:
+        '201':
+          description: Board created
+  "/api/v1/boards/{id}":
+    get:
+      summary: Get a board
+      tags:
+        - Boards
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Board payload
+    put:
+      summary: Update a board
+      tags:
+        - Boards
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoardRequest'
+      responses:
+        '200':
+          description: Board updated
+    delete:
+      summary: Delete a board
+      tags:
+        - Boards
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Board deleted
+  "/api/v1/boards/{board_id}/lists":
+    get:
+      summary: List lists for a board
+      tags:
+        - Lists
+      parameters:
+        - name: board_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List list
+    post:
+      summary: Create a list
+      tags:
+        - Lists
+      parameters:
+        - name: board_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListRequest'
+      responses:
+        '201':
+          description: List created
+  "/api/v1/lists/{id}":
+    get:
+      summary: Get a list
+      tags:
+        - Lists
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List payload
+    put:
+      summary: Update a list
+      tags:
+        - Lists
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListRequest'
+      responses:
+        '200':
+          description: List updated
+    delete:
+      summary: Delete a list
+      tags:
+        - Lists
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List deleted
+  "/api/v1/lists/{list_id}/cards":
+    get:
+      summary: List cards for a list
+      tags:
+        - Cards
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Card list
+    post:
+      summary: Create a card
+      tags:
+        - Cards
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardRequest'
+      responses:
+        '201':
+          description: Card created
+  "/api/v1/cards/{id}":
+    get:
+      summary: Get a card
+      tags:
+        - Cards
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Card payload
+    put:
+      summary: Update a card
+      tags:
+        - Cards
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardRequest'
+      responses:
+        '200':
+          description: Card updated
+    delete:
+      summary: Delete a card
+      tags:
+        - Cards
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Card deleted
+  "/api/v1/cards/{id}/upload_files":
+    post:
+      summary: Upload files to a card
+      tags:
+        - Cards
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '200':
+          description: Files uploaded successfully
+  "/api/v1/webhooks":
+    post:
+      summary: Receive webhook payload
+      tags:
+        - Webhooks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '202':
+          description: Webhook accepted
+        '400':
+          description: Missing payload
+components:
+  schemas:
+    SignupRequest:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+            password:
+              type: string
+            password_confirmation:
+              type: string
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+    RefreshRequest:
+      type: object
+      properties:
+        refresh_token:
+          type: string
+    ProjectRequest:
+      type: object
+      properties:
+        project:
+          type: object
+          properties:
+            title:
+              type: string
+            description:
+              type: string
+    BoardRequest:
+      type: object
+      properties:
+        board:
+          type: object
+          properties:
+            name:
+              type: string
+    ListRequest:
+      type: object
+      properties:
+        list:
+          type: object
+          properties:
+            title:
+              type: string
+            position:
+              type: integer
+    CardRequest:
+      type: object
+      properties:
+        card:
+          type: object
+          properties:
+            title:
+              type: string
+            description:
+              type: string
+            due_date:
+              type: string
+              format: date
+            position:
+              type: integer
+            assigned_user_id:
+              type: integer
+servers:
+  - url: http://localhost:3000
